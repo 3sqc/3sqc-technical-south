@@ -1,14 +1,48 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>CGV System Incident Tracking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>3SQC System Incident Tracking</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f1f5f9; }
-    iframe { border: none; width: 100%; height: 100%; display: block; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+    iframe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbx3Oe0CxtzGqkRd_-_2RTSygp7UqWZInfb7djJgXd9I-zwt2CkPOOq0uvH7-apDQtGyIg/exec"></iframe>
+  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbx3Oe0CxtzGqkRd_-_2RTSygp7UqWZInfb7djJgXd9I-zwt2CkPOOq0uvH7-apDQtGyIg/exec"></iframe>
+
+  <script>
+    function syncIframeViewport() {
+      var frame = document.getElementById('appFrame');
+      if (!frame) return;
+      if (window.visualViewport) {
+        frame.style.height = window.visualViewport.height + 'px';
+        frame.style.top = window.visualViewport.offsetTop + 'px';
+      } else {
+        frame.style.height = window.innerHeight + 'px';
+      }
+    }
+    syncIframeViewport();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncIframeViewport);
+      window.visualViewport.addEventListener('scroll', syncIframeViewport);
+    }
+    window.addEventListener('resize', syncIframeViewport);
+  </script>
 </body>
 </html>
