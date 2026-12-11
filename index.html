@@ -120,7 +120,6 @@
   ></iframe>
 
   <script>
-    // DÁN ĐƯỜNG LINK WEB APP (/exec) CỦA BẠN VÀO ĐÂY
     var GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx3Oe0CxtzGqkRd_-_2RTSygp7UqWZInfb7djJgXd9I-zwt2CkPOOq0uvH7-apDQtGyIg/exec";
 
     var iframeEl = document.getElementById("appFrame");
@@ -130,7 +129,7 @@
     var loadTimer = null;
 
     function loadAppIframe(forceRefresh) {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf("AKfycbx...") !== -1) {
+      if (!GAS_WEB_APP_URL) {
         statusTextEl.textContent = "⚠️ Chưa cấu hình đường dẫn Web App Google Apps Script!";
         return;
       }
@@ -145,7 +144,6 @@
         retryBtnEl.style.display = "inline-block";
       }, 12000);
 
-      // Thêm tham số chống cache trình duyệt khi làm mới phiên bản
       var targetSrc = GAS_WEB_APP_URL;
       if (forceRefresh) {
         var sep = targetSrc.indexOf("?") === -1 ? "?" : "&";
@@ -158,27 +156,23 @@
       loadAppIframe(true);
     }
 
-    // Ẩn màn hình chờ ngay khi iframe tải xong
     iframeEl.addEventListener("load", function() {
       clearTimeout(loadTimer);
       loadingEl.classList.add("hidden");
     });
 
-    // Nhận tín hiệu từ nút "Tải lại ngay" bên trong Apps Script để làm mới mượt mà trên GitHub
     window.addEventListener("message", function(event) {
       if (event.data && event.data.action === "CGV_RELOAD_IFRAME") {
         reloadAppIframe();
       }
     });
 
-    // Chống trắng trang khi người dùng mở lại trình duyệt từ chế độ chạy ngầm trên điện thoại
     document.addEventListener("visibilitychange", function() {
       if (!document.hidden && (!iframeEl.src || iframeEl.src === "about:blank")) {
         loadAppIframe(false);
       }
     });
 
-    // Khởi chạy lần đầu
     loadAppIframe(false);
   </script>
 </body>
