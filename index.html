@@ -25,6 +25,19 @@
 </head>
 <body>
   <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbx3Oe0CxtzGqkRd_-_2RTSygp7UqWZInfb7djJgXd9I-zwt2CkPOOq0uvH7-apDQtGyIg/exec"></iframe>
+<script>
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.action === 'CGV_RELOAD_IFRAME') {
+      var iframe = document.querySelector('iframe');
+      if (iframe && iframe.src) {
+        var baseUrl = iframe.src.split('?')[0];
+        iframe.src = baseUrl + '?v=' + Date.now();
+      } else {
+        window.location.reload();
+      }
+    }
+  });
+</script>
 
   <script>
     function syncIframeViewport() {
