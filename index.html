@@ -43,21 +43,15 @@
 <body>
   <iframe
     id="appFrame"
-    src="about:blank"
+    src="https://script.google.com/macros/s/AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w/exec"
     allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
 
   <script>
     (function () {
-      var host = ["script", "google", "com"].join(".");
-      var deployId = "AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w";
-      var BASE_APP_URL = "https://" + host + "/macros/s/" + deployId + "/exec";
       var frame = document.getElementById("appFrame");
-
-      if (frame) {
-        frame.src = BASE_APP_URL;
-      }
+      var BASE_APP_URL = frame ? frame.src : "";
 
       function syncFrameViewport() {
         var h = (window.visualViewport ? window.visualViewport.height : 0) || window.innerHeight;
@@ -80,14 +74,15 @@
       window.addEventListener("message", function (event) {
         if (!event || !event.data) return;
         var origin = event.origin || "";
-        var gUserHost = ["script", "googleusercontent", "com"].join(".");
+        var h1 = ["script", "google", "com"].join(".");
+        var h2 = ["script", "googleusercontent", "com"].join(".");
         var isGoogleOrigin =
-          origin.indexOf(host) !== -1 ||
-          origin.indexOf(gUserHost) !== -1;
+          origin.indexOf(h1) !== -1 ||
+          origin.indexOf(h2) !== -1;
 
-        if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME") {
-          var sep = BASE_APP_URL.indexOf("?") === -1 ? "?" : "&";
-          frame.src = BASE_APP_URL + sep + "v=" + Date.now();
+        if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME" && BASE_APP_URL) {
+          var cleanUrl = BASE_APP_URL.split("?")[0];
+          frame.src = cleanUrl + "?v=" + Date.now();
         }
       });
 
