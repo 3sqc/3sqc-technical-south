@@ -43,15 +43,15 @@
 <body>
   <iframe
     id="appFrame"
-    src="https://script.google.com/macros/s/AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w/exec"
+    src="https://google.com"
     allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
 
   <script>
     (function () {
+      var BASE_APP_URL = "https://google.com";
       var frame = document.getElementById("appFrame");
-      var BASE_APP_URL = frame ? frame.src : "";
 
       function syncFrameViewport() {
         var h = (window.visualViewport ? window.visualViewport.height : 0) || window.innerHeight;
@@ -80,9 +80,8 @@
           origin.indexOf(h1) !== -1 ||
           origin.indexOf(h2) !== -1;
 
-        if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME" && BASE_APP_URL) {
-          var cleanUrl = BASE_APP_URL.split("?")[0];
-          frame.src = cleanUrl + "?v=" + Date.now();
+        if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME" && frame) {
+          frame.src = BASE_APP_URL + "?v=" + Date.now();
         }
       });
 
