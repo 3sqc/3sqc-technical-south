@@ -1,86 +1,180 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>System Incident Tracking • 3SQC Technical South</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7f1d1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>3SQC System Incident Tracking</title>
+
+  <!-- Tăng tốc kết nối trước tới máy chủ Google Apps Script -->
+  <link rel="preconnect" href="https://google.com" crossorigin />
+  <link rel="preconnect" href="https://googleusercontent.com" crossorigin />
+  <link rel="dns-prefetch" href="https://google.com" />
+  <link rel="dns-prefetch" href="https://googleusercontent.com" />
+
   <style>
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
-      background-color: #ffffff;
+      background-color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Màn hình chờ mượt mà trong lúc đợi Google Apps Script phản hồi */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #7f1d1d 0%, #c8102e 50%, #881337 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #loadingScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fde047;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .load-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .load-sub {
+      font-size: 12.5px;
+      color: #fecdd3;
+    }
+
+    #retryBtn {
+      display: none;
+      margin-top: 16px;
+      padding: 9px 18px;
+      background: #ffffff;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
     #appFrame {
-      display: block;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       border: none;
-      background-color: #ffffff;
+      display: block;
+      background-color: #f1f5f9;
     }
   </style>
 </head>
 <body>
+
+  <!-- Màn hình chờ khi khởi động -->
+  <div id="loadingScreen">
+    <div class="spinner"></div>
+    <div class="load-title">3SQC TECHNICAL SOUTH</div>
+    <div class="load-sub" id="loadStatusText">Đang kết nối hệ thống Incident Tracking...</div>
+    <button type="button" id="retryBtn" onclick="reloadAppIframe()">🔄 Tải lại trang</button>
+  </div>
+
+  <!-- Khung nhúng ứng dụng Google Apps Script -->
   <iframe
     id="appFrame"
-    src="https://script.google.com/macros/s/AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w/exec"
-    allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
-    allowfullscreen>
-  </iframe>
+    allow="camera; microphone; clipboard-read; clipboard-write"
+    allowfullscreen
+  ></iframe>
 
   <script>
-    (function () {
-      var BASE_APP_URL = "DÁN_LINK_APP_CỦA_BẠN_VÀO_ĐÂY";
-      var frame = document.getElementById("appFrame");
+    var GAS_WEB_APP_URL = "AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w";
 
-      function syncFrameViewport() {
-        var h = (window.visualViewport ? window.visualViewport.height : 0) || window.innerHeight || document.documentElement.clientHeight;
-        if (h > 100 && frame) {
-          frame.style.height = h + "px";
-        }
+    var iframeEl = document.getElementById("appFrame");
+    var loadingEl = document.getElementById("loadingScreen");
+    var statusTextEl = document.getElementById("loadStatusText");
+    var retryBtnEl = document.getElementById("retryBtn");
+    var loadTimer = null;
+
+    function loadAppIframe(forceRefresh) {
+      if (!GAS_WEB_APP_URL) {
+        statusTextEl.textContent = "⚠️ Chưa cấu hình đường dẫn Web App Google Apps Script!";
+        return;
       }
 
-      syncFrameViewport();
-      window.addEventListener("resize", syncFrameViewport);
-      window.addEventListener("orientationchange", function () {
-        setTimeout(syncFrameViewport, 150);
-      });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", syncFrameViewport);
+      loadingEl.classList.remove("hidden");
+      retryBtnEl.style.display = "none";
+      statusTextEl.textContent = "Đang kết nối hệ thống Incident Tracking...";
+
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(function() {
+        statusTextEl.textContent = "Kết nối hơi chậm, bạn có thể thử tải lại:";
+        retryBtnEl.style.display = "inline-block";
+      }, 12000);
+
+      var targetSrc = GAS_WEB_APP_URL;
+      if (forceRefresh) {
+        var sep = targetSrc.indexOf("?") === -1 ? "?" : "&";
+        targetSrc = targetSrc + sep + "v=" + Date.now();
       }
+      iframeEl.src = targetSrc;
+    }
 
-      window.addEventListener("message", function (event) {
-        if (!event || !event.data) return;
-        var origin = event.origin || "";
-        var h1 = ["script", "google", "com"].join(".");
-        var h2 = ["script", "googleusercontent", "com"].join(".");
-        var isGoogleOrigin =
-          origin.indexOf(h1) !== -1 ||
-          origin.indexOf(h2) !== -1;
+    function reloadAppIframe() {
+      loadAppIframe(true);
+    }
 
-        if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME" && frame) {
-          var sep = BASE_APP_URL.indexOf("?") === -1 ? "?" : "&";
-          frame.src = BASE_APP_URL + sep + "v=" + Date.now();
-        }
-      });
+    iframeEl.addEventListener("load", function() {
+      clearTimeout(loadTimer);
+      loadingEl.classList.add("hidden");
+    });
 
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) {
-          syncFrameViewport();
-        }
-      });
-    })();
+    // Nhận lệnh tải lại từ nút "Tải lại ngay" bên trong Google Apps Script
+    window.addEventListener("message", function(event) {
+      if (event.data && event.data.action === "CGV_RELOAD_IFRAME") {
+        reloadAppIframe();
+      }
+    });
+
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden && (!iframeEl.src || iframeEl.src === "about:blank")) {
+        loadAppIframe(false);
+      }
+    });
+
+    loadAppIframe(false);
   </script>
 </body>
 </html>
