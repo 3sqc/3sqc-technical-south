@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#7f1d1d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="3SQC Incident" />
   <title>3SQC System Incident Tracking</title>
 
   <!-- Tăng tốc kết nối trước tới máy chủ Google Apps Script -->
@@ -26,7 +27,7 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: #f1f5f9;
+      background-color: #7f1d1d;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -120,7 +121,7 @@
   ></iframe>
 
   <script>
-    var GAS_WEB_APP_URL = "AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w";
+    var GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w/exec";
 
     var iframeEl = document.getElementById("appFrame");
     var loadingEl = document.getElementById("loadingScreen");
@@ -136,7 +137,9 @@
 
       loadingEl.classList.remove("hidden");
       retryBtnEl.style.display = "none";
-      statusTextEl.textContent = "Đang kết nối hệ thống Incident Tracking...";
+      statusTextEl.textContent = forceRefresh
+        ? "Đang đồng bộ phiên bản mới nhất..."
+        : "Đang kết nối hệ thống Incident Tracking...";
 
       clearTimeout(loadTimer);
       loadTimer = setTimeout(function() {
@@ -161,13 +164,14 @@
       loadingEl.classList.add("hidden");
     });
 
-    // Nhận lệnh tải lại từ nút "Tải lại ngay" bên trong Google Apps Script
+    // Nhận lệnh tải lại đồng bộ từ nút "Tải lại ngay" bên trong Google Apps Script
     window.addEventListener("message", function(event) {
       if (event.data && event.data.action === "CGV_RELOAD_IFRAME") {
         reloadAppIframe();
       }
     });
 
+    // Tự động khôi phục kết nối nếu trình duyệt di động làm ngủ khung iframe
     document.addEventListener("visibilitychange", function() {
       if (!document.hidden && (!iframeEl.src || iframeEl.src === "about:blank")) {
         loadAppIframe(false);
