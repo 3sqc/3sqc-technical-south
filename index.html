@@ -2,92 +2,32 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#ffffff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>System Incident Tracking • 3SQC Technical South</title>
   <style>
-    * {
+    html, body {
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       background-color: #ffffff;
     }
-
-    #appFrame {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100%;
-      height: 100dvh;
-      border: none;
+    iframe {
       display: block;
-      background-color: #ffffff;
+      width: 100%;
+      height: 100%;
+      border: none;
     }
   </style>
 </head>
 <body>
-  <!-- LƯU Ý: Thay đường dẫn /exec bên dưới bằng đúng link Web App Google Apps Script của bạn (nếu file trên GitHub của bạn đã có sẵn link /exec thì giữ nguyên link đó) -->
   <iframe
     id="appFrame"
     src="https://script.google.com/macros/s/AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w/exec"
     allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
-
-  <script>
-    (function () {
-      // LƯU Ý: Điền trùng khớp link /exec của Google Apps Script vào biến BASE_APP_URL bên dưới
-      var BASE_APP_URL = "https://google.com";
-      var frame = document.getElementById("appFrame");
-
-      function syncFrameViewport() {
-        var h = (window.visualViewport ? window.visualViewport.height : 0) || window.innerHeight || document.documentElement.clientHeight;
-        if (h > 100 && frame) {
-          frame.style.height = h + "px";
-        }
-      }
-
-      syncFrameViewport();
-      window.addEventListener("resize", syncFrameViewport);
-      window.addEventListener("orientationchange", function () {
-        setTimeout(syncFrameViewport, 150);
-      });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", syncFrameViewport);
-      }
-
-      window.addEventListener("message", function (event) {
-        if (!event || !event.data) return;
-        var origin = event.origin || "";
-        var h1 = ["script", "google", "com"].join(".");
-        var h2 = ["script", "googleusercontent", "com"].join(".");
-        var isGoogleOrigin =
-          origin.indexOf(h1) !== -1 ||
-          origin.indexOf(h2) !== -1;
-
-        if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME" && frame) {
-          var sep = BASE_APP_URL.indexOf("?") === -1 ? "?" : "&";
-          frame.src = BASE_APP_URL + sep + "v=" + Date.now();
-        }
-      });
-
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) {
-          syncFrameViewport();
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
