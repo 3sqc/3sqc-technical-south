@@ -21,17 +21,13 @@
       height: 100dvh;
       overflow: hidden;
       background-color: #ffffff;
-      position: fixed;
-      inset: 0;
     }
 
     #appFrame {
       position: fixed;
       top: 0;
       left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
+      width: 100vw;
       height: 100%;
       height: 100dvh;
       border: none;
@@ -41,24 +37,24 @@
   </style>
 </head>
 <body>
+  <!-- LƯU Ý: Thay đường dẫn /exec bên dưới bằng đúng link Web App Google Apps Script của bạn (nếu file trên GitHub của bạn đã có sẵn link /exec thì giữ nguyên link đó) -->
   <iframe
     id="appFrame"
-    src="https://google.com"
+    src="https://script.google.com/macros/s/AKfycbwvl1JebEzp0ucxwI-9N67qTPfXNmxbacdnqUYHfKnZYISv50SBI6ErFjmcTS2BUtXa-w/exec"
     allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
 
   <script>
     (function () {
+      // LƯU Ý: Điền trùng khớp link /exec của Google Apps Script vào biến BASE_APP_URL bên dưới
       var BASE_APP_URL = "https://google.com";
       var frame = document.getElementById("appFrame");
 
       function syncFrameViewport() {
-        var h = (window.visualViewport ? window.visualViewport.height : 0) || window.innerHeight;
-        if (h > 0) {
-          document.documentElement.style.height = h + "px";
-          document.body.style.height = h + "px";
-          if (frame) frame.style.height = h + "px";
+        var h = (window.visualViewport ? window.visualViewport.height : 0) || window.innerHeight || document.documentElement.clientHeight;
+        if (h > 100 && frame) {
+          frame.style.height = h + "px";
         }
       }
 
@@ -81,7 +77,8 @@
           origin.indexOf(h2) !== -1;
 
         if (isGoogleOrigin && event.data.action === "CGV_RELOAD_IFRAME" && frame) {
-          frame.src = BASE_APP_URL + "?v=" + Date.now();
+          var sep = BASE_APP_URL.indexOf("?") === -1 ? "?" : "&";
+          frame.src = BASE_APP_URL + sep + "v=" + Date.now();
         }
       });
 
