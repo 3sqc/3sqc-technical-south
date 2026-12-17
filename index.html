@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#7f1d1d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>3SQC System Incident Tracking</title>
 
   <!-- Tăng tốc kết nối trước tới máy chủ Google Apps Script -->
@@ -161,6 +161,7 @@
       loadingEl.classList.add("hidden");
     });
 
+    // Nhận lệnh tải lại từ nút "Tải lại ngay" bên trong Google Apps Script
     window.addEventListener("message", function(event) {
       if (event.data && event.data.action === "CGV_RELOAD_IFRAME") {
         reloadAppIframe();
