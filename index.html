@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,26 +15,22 @@
   <link rel="dns-prefetch" href="https://google.com" />
   <link rel="dns-prefetch" href="https://googleusercontent.com" />
 
-    <style>
-      html, body, iframe {
-        background-color: #0f172a !important;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-html, body {
-    margin: 0;
-    padding: 0;
-    background-color: #0f172a; /* Nền tối đồng bộ với lớp phủ modal */
-}
-iframe {
-    background-color: #0f172a;
-    display: block;
-    border: none;
-}
+      html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
 
     /* Màn hình chờ mượt mà trong lúc đợi Google Apps Script phản hồi */
     #loadingScreen {
