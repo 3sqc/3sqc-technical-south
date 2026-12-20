@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#022c22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="3SQC Incident" />
   <title>3SQC System Incident Tracking</title>
 
-  <!-- Tăng tốc kết nối trước tới máy chủ Google Apps Script -->
-  <link rel="preconnect" href="https://google.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
   <link rel="preconnect" href="https://googleusercontent.com" crossorigin />
-  <link rel="dns-prefetch" href="https://google.com" />
+  <link rel="dns-prefetch" href="https://script.google.com" />
   <link rel="dns-prefetch" href="https://googleusercontent.com" />
 
   <style>
@@ -22,17 +21,17 @@
       padding: 0;
     }
 
-      html, body {
+    html, body {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       background-color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-
-    /* Màn hình chờ mượt mà đồng bộ màu xanh với Header của App */
     #loadingScreen {
       position: fixed;
       inset: 0;
@@ -49,7 +48,6 @@
       padding: 20px;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
-
 
     #loadingScreen.hidden {
       opacity: 0;
@@ -98,9 +96,11 @@
     }
 
     #appFrame {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       border: none;
       display: block;
       background-color: #f1f5f9;
@@ -109,7 +109,6 @@
 </head>
 <body>
 
-  <!-- Màn hình chờ khi khởi động -->
   <div id="loadingScreen">
     <div class="spinner"></div>
     <div class="load-title">3SQC TECHNICAL SOUTH</div>
@@ -117,7 +116,6 @@
     <button type="button" id="retryBtn" onclick="reloadAppIframe()">🔄 Tải lại trang</button>
   </div>
 
-  <!-- Khung nhúng ứng dụng Google Apps Script -->
   <iframe
     id="appFrame"
     allow="camera; microphone; clipboard-read; clipboard-write"
@@ -132,6 +130,30 @@
     var statusTextEl = document.getElementById("loadStatusText");
     var retryBtnEl = document.getElementById("retryBtn");
     var loadTimer = null;
+
+    // Tự động co khung iframe vừa khít với phần màn hình phía trên bàn phím ảo
+    function syncViewportToKeyboard() {
+      var vv = window.visualViewport;
+      var h = vv ? vv.height : window.innerHeight;
+      var topOffset = vv ? vv.offsetTop : 0;
+
+      document.documentElement.style.height = h + "px";
+      document.body.style.height = h + "px";
+      document.body.style.top = topOffset + "px";
+
+      if (iframeEl) {
+        iframeEl.style.height = h + "px";
+        iframeEl.style.top = topOffset + "px";
+      }
+      window.scrollTo(0, 0);
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportToKeyboard);
+      window.visualViewport.addEventListener("scroll", syncViewportToKeyboard);
+    }
+    window.addEventListener("resize", syncViewportToKeyboard);
+    syncViewportToKeyboard();
 
     function loadAppIframe(forceRefresh) {
       if (!GAS_WEB_APP_URL) {
@@ -166,16 +188,15 @@
     iframeEl.addEventListener("load", function() {
       clearTimeout(loadTimer);
       loadingEl.classList.add("hidden");
+      syncViewportToKeyboard();
     });
 
-    // Nhận lệnh tải lại đồng bộ từ nút "Tải lại ngay" bên trong Google Apps Script
     window.addEventListener("message", function(event) {
       if (event.data && event.data.action === "CGV_RELOAD_IFRAME") {
         reloadAppIframe();
       }
     });
 
-    // Tự động khôi phục kết nối nếu trình duyệt di động làm ngủ khung iframe
     document.addEventListener("visibilitychange", function() {
       if (!document.hidden && (!iframeEl.src || iframeEl.src === "about:blank")) {
         loadAppIframe(false);
