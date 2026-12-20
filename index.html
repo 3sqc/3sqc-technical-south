@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#022c22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -144,9 +144,13 @@
       if (iframeEl) {
         iframeEl.style.height = h + "px";
         iframeEl.style.top = topOffset + "px";
+        if (iframeEl.contentWindow) {
+          iframeEl.contentWindow.postMessage({ type: "CGV_VIEWPORT_HEIGHT", height: h }, "*");
+        }
       }
       window.scrollTo(0, 0);
     }
+
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", syncViewportToKeyboard);
